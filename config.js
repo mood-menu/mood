@@ -1,4 +1,4 @@
 window.CFG = {
   url: "https://emzadtqrfuprdysgwgo.supabase.co",
-  key: "sb_publishable_f7bb1P2ZkAFdi5defkHHUQ_NukB3..."
+  key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVtemFkbXRxcmZ1cHJkeXNnd2dvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxODM3NTIsImV4cCI6MjExMzc1OTc1Mn0.zp4CMbqeTl_ASdaVfq-FmL3qHhpKCjKNtMVMtyE6Tlk"
 };
