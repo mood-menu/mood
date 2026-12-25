@@ -8,7 +8,10 @@ async function loadMenu() {
     const response = await fetch(
       CFG.url + "/rest/v1/menu?id=eq.1&select=data",
       {
-        headers: { apikey: CFG.key },
+        headers: {
+          apikey: CFG.key,
+          Authorization: `Bearer ${CFG.key}`,
+        },
         cache: "no-store",
       },
     );
