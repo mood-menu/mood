@@ -1,31 +1,44 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-const live = !!(window.CFG && CFG.url && CFG.key);
+  String(s ?? "").replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";");
+
+const CFG = window.CFG || {};
+const live = !!(CFG.url && CFG.key);
+
+function getSupabaseRestUrl(pathAndQuery) {
+  const cleanBase = String(CFG.url || "")
+    .replace(/\/+$/, "")
+    .replace(/\/rest\/v1$/i, "");
+  const cleanPath = String(pathAndQuery || "").replace(/^\/+/, "");
+  return `${cleanBase}/rest/v1/${cleanPath}`;
+}
 
 async function loadMenu() {
   if (live) {
-    const response = await fetch(
-      CFG.url + "/rest/v1/menu?id=eq.1&select=data",
-      {
-        headers: {
-          apikey: CFG.key,
-          Authorization: `Bearer ${CFG.key}`,
-        },
-        cache: "no-store",
+    const endpoint = getSupabaseRestUrl("menu?id=eq.1&select=data");
+    const response = await fetch(endpoint, {
+      cache: "no-store",
+      headers: {
+        apikey: CFG.key,
+        Authorization: `Bearer ${CFG.key}`,
       },
-    );
+    });
 
     if (!response.ok) {
-      throw Error(`تعذر تحميل المنيو (HTTP ${response.status})`);
+      throw new Error(`HTTP ${response.status}`);
     }
 
-    const menu = await response.json();
-    if (menu[0]) return menu[0].data;
-  } else {
-    const savedMenu = localStorage.getItem("mood");
-    if (savedMenu) return JSON.parse(savedMenu);
+    const rows = await response.json();
+    const menuData = rows?.[0]?.data;
+
+    if (menuData && Object.keys(menuData).length > 0) {
+      localStorage.setItem("mood", JSON.stringify(menuData));
+      return menuData;
+    }
   }
 
-  return structuredClone(DEFAULT);
+  const savedMenu = localStorage.getItem("mood");
+  if (savedMenu) return JSON.parse(savedMenu);
+
+  return typeof DEFAULT !== "undefined" ? structuredClone(DEFAULT) : null;
 }
